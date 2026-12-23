@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pooria-test"
+description = "The testing framework for the POORIA programming language"
+readme = "README.md"
+requires-python = ">=3.10"
+dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/xpoorib/pooria-test"
+
+[project.scripts]
+pooria-test = "pooria_test.cli:main"
+
+[tool.setuptools]
+packages = ["pooria_test"]
+
+[tool.setuptools.package-data]
+pooria_test = ["lib/testing/*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "pooria_test.__version__" }

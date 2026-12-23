@@ -1,0 +1,9 @@
+{
+  "name": "testing",
+  "version": "0.1.0",
+  "description": "Assertions, mocks, snapshots and property-based testing for POORIA (runtime library of pooria-test).",
+  "repository": "https://github.com/xpoorib/pooria-test",
+  "main": "testing.por",
+  "pooria": ">=0.1.0",
+  "keywords": ["testing", "assertions", "mocking", "property-based"]
+}
