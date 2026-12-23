@@ -1,0 +1,77 @@
+name: POORIA Test
+description: Run POORIA tests, coverage or benchmarks with annotations, a job summary and reports.
+
+inputs:
+  command:
+    description: "run, coverage or benchmark; empty only installs pooria-test and por"
+    default: run
+  args:
+    description: "Further command-line arguments, quoted as in a shell"
+    default: ""
+  working-directory:
+    description: "Project root, relative to the repository"
+    default: "."
+  por:
+    description: "Path of an already built compiler; when empty, por is built from source"
+    default: ""
+  pooria-repository:
+    description: "Repository to build the compiler from"
+    default: xpoorib/pooria-language
+  pooria-ref:
+    description: "Commit, tag or branch of that repository"
+    default: b52ee819d0db11346a1edef8ec707cb721896152
+
+outputs:
+  json:
+    description: "Path of the JSON report"
+    value: ${{ steps.run.outputs.json }}
+  junit:
+    description: "Path of the JUnit XML report"
+    value: ${{ steps.run.outputs.junit }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install por and pooria-test
+      shell: bash
+      env:
+        POR: ${{ inputs.por }}
+        REPOSITORY: ${{ inputs.pooria-repository }}
+        REF: ${{ inputs.pooria-ref }}
+        ACTION: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        bin="$RUNNER_TEMP/pooria-test-bin"
+        mkdir -p "$bin"
+        if [ -z "$POR" ]; then
+          source="$RUNNER_TEMP/pooria-source"
+          rm -rf "$source"
+          git init -q "$source"
+          git -C "$source" fetch -q --depth 1 "https://github.com/$REPOSITORY" "$REF"
+          git -C "$source" checkout -q FETCH_HEAD
+          make -C "$source" -j2 por > "$RUNNER_TEMP/por-build.log" 2>&1 || {
+            tail -n 40 "$RUNNER_TEMP/por-build.log"
+            echo "::error::building por from $REPOSITORY@$REF failed"
+            exit 1
+          }
+          POR="$source/por"
+        fi
+        POR="$(cd "$(dirname "$POR")" && pwd)/$(basename "$POR")"
+        test -x "$POR" || { echo "::error::no executable compiler at $POR"; exit 1; }
+        ln -sf "$POR" "$bin/por"
+        printf '#!/bin/sh\nPYTHONPATH="%s${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m pooria_test "$@"\n' \
+          "$ACTION" > "$bin/pooria-test"
+        chmod +x "$bin/pooria-test"
+        echo "$bin" >> "$GITHUB_PATH"
+        echo "POORIA_POR=$POR" >> "$GITHUB_ENV"
+
+    - name: pooria-test
+      id: run
+      if: inputs.command != ''
+      shell: bash
+      env:
+        PT_ACTION_COMMAND: ${{ inputs.command }}
+        PT_ACTION_ARGS: ${{ inputs.args }}
+        PT_ACTION_DIRECTORY: ${{ inputs.working-directory }}
+        ACTION: ${{ github.action_path }}
+      run: python3 "$ACTION/scripts/action.py"

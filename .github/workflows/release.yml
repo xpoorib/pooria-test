@@ -1,0 +1,36 @@
+name: Release
+
+# Push a tag such as v0.1.0. The tag must match pooria_test/__init__.py.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          command: ''
+      - name: Build
+        run: |
+          python3 scripts/dist.py --tag "$GITHUB_REF_NAME"
+          python3 -m pip wheel . -w dist
+          tar -C dist -czf dist/registry-entry.tar.gz registry
+          cd dist && sha256sum *.pyz *.ppkg *.whl *.tar.gz > SHA256SUMS
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+            dist/*.pyz dist/*.ppkg dist/*.whl dist/*.tar.gz dist/SHA256SUMS

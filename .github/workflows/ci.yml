@@ -1,0 +1,132 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'arena/**']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  LSP_REF: 24fe3964c0e21d6a7772619cef6d5052a1f461b9
+  DEBUGGER_REF: f0ba8c0214b7d35c5a704e6bd178f9bc692988b5
+  API_REF: 4e591a5c795de73fd29bdb7dbb24c4bdf751d741
+
+jobs:
+  self-test:
+    name: self-test (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: '3.10' }
+          - { os: ubuntu-latest, python: '3.13' }
+          - { os: macos-latest, python: '3.13' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install por and pooria-test
+        uses: ./
+        with:
+          command: ''
+      - name: End-to-end tests
+        run: python3 -m unittest discover -s tests -v
+      - name: The library, tested with itself
+        run: pooria-test run tests/pooria
+
+  integrations:
+    name: debugger and language server
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: xpoorib/pooria-debugger
+          ref: ${{ env.DEBUGGER_REF }}
+          path: .deps/debugger
+      - uses: actions/checkout@v4
+        with:
+          repository: xpoorib/pooria-lsp
+          ref: ${{ env.LSP_REF }}
+          path: .deps/lsp
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: ./
+        with:
+          command: ''
+      - name: Build pordbg and the language server
+        run: |
+          make -C .deps/debugger/runtime > /dev/null
+          cd .deps/lsp && npm ci && npx tsc -p tsconfig.json
+      - name: Integration tests
+        env:
+          POORIA_DBG: ${{ github.workspace }}/.deps/debugger/runtime/pordbg
+          POORIA_LSP: ${{ github.workspace }}/.deps/lsp/out/src/server/server.js
+        run: python3 -m unittest -v tests.test_runner.Tools
+
+  action:
+    name: the action and the example
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          command: coverage
+          working-directory: examples/bank
+      - uses: ./
+        id: benchmark
+        with:
+          command: benchmark
+          working-directory: examples/bank
+          args: bench
+      - name: Reports exist
+        run: test -s "${{ steps.benchmark.outputs.json }}"
+      - name: A failing test must fail the step
+        run: |
+          mkdir failing
+          printf 'use testing.\nfunction test_no() as Void\n  testing.equal(1, 2).\nend\n' > failing/no_test.por
+          if pooria-test run failing; then exit 1; else test $? -eq 1; fi
+
+  official-repositories:
+    name: runs pooria-api's tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: xpoorib/pooria-api
+          ref: ${{ env.API_REF }}
+          path: .deps/api
+      - name: Build pooria-api's own compiler
+        run: make -C .deps/api -j2 por > /dev/null
+      - uses: ./
+        with:
+          por: .deps/api/por
+          working-directory: .deps/api
+          args: tests
+
+  package:
+    name: release artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          command: ''
+      - name: Build and try the archive
+        run: |
+          python3 scripts/dist.py
+          (cd dist && sha256sum -c SHA256SUMS)
+          cd examples/bank && ../../dist/pooria-test.pyz run
+      - name: Build and try the wheel
+        run: |
+          python3 -m pip wheel . -w dist
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl
+          cd examples/bank && "$RUNNER_TEMP/venv/bin/pooria-test" run
