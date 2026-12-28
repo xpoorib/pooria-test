@@ -1,6 +1,6 @@
 # Dependency substitution and snapshots: the real clock module is replaced,
 # so the statement is the same every year.
-# @substitute ../src/clock.por fakes/clock.por
+# @substitute ../src/clock.pooria fakes/clock.pooria
 use testing.
 use "../src/account".
 use "../src/statement".

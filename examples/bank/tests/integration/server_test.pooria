@@ -1,6 +1,6 @@
-# Integration test: runs src/server.por as a real process and talks to it
+# Integration test: runs src/server.pooria as a real process and talks to it
 # over HTTP. The runner starts it, waits for the `ready` line and stops it.
-# @service bank ../../src/server.por ready "listening on http://127.0.0.1:(\d+)"
+# @service bank ../../src/server.pooria ready "listening on http://127.0.0.1:(\d+)"
 use testing.
 use HTTP.
 
