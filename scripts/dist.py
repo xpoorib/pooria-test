@@ -42,7 +42,7 @@ def build_pyz(target):
                            zipfile.ZIP_DEFLATED)
             add("__main__.py", MAIN)
             for path in sorted((ROOT / "pooria_test").rglob("*")):
-                if path.suffix in (".py", ".por", ".json"):
+                if path.suffix in (".py", ".pooria", ".json"):
                     add(path.relative_to(ROOT).as_posix(), path.read_bytes())
     target.chmod(target.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
@@ -93,9 +93,9 @@ def main():
         sys.exit(f"version mismatch: pooria.json {manifest['version']}, package {__version__}")
     if a.tag and a.tag != f"v{__version__}":
         sys.exit(f"tag {a.tag} does not match version {__version__}")
-    por = shutil.which(a.por)
+    por = shutil.which(a.pooria)
     if not por:
-        sys.exit(f"cannot find the compiler '{a.por}' (use --por)")
+        sys.exit(f"cannot find the compiler '{a.pooria}' (use --por)")
     a.out.mkdir(parents=True, exist_ok=True)
     build_pyz(a.out / "pooria-test.pyz")
     package = build_package(os.path.abspath(por), a.out)

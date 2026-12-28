@@ -213,7 +213,7 @@ class FileRun:
         return env
 
     def spawn(self, program):
-        return Process([self.options.por, "run", program], self.options.root, self.environment())
+        return Process([self.options.pooria, "run", program], self.options.root, self.environment())
 
     def run(self):
         started = time.monotonic()
@@ -257,7 +257,7 @@ class FileRun:
         return None
 
     def check(self, path):
-        done = subprocess.run([self.options.por, "check", path], capture_output=True, text=True,
+        done = subprocess.run([self.options.pooria, "check", path], capture_output=True, text=True,
                               errors="replace", cwd=self.options.root, timeout=60)
         if done.returncode == 0:
             return ""
@@ -357,7 +357,7 @@ class FileRun:
         """One process. Always moves `done` or `first_case` forward."""
         marker = f"@@pt-{secrets.token_hex(8)} "
         source = self.source(replace(self.tf, tests=tests), marker, first_case)
-        driver = os.path.join(os.path.dirname(subject), "__pt_driver.por")
+        driver = os.path.join(os.path.dirname(subject), "__pt_driver.pooria")
         write_source(driver, source)
         process = self.spawn(driver)
         try:
@@ -583,7 +583,7 @@ class Report:
 def run_files(files, options, on_file=None, coverage=None):
     """Run test files; `on_file(tf, results, seconds)` is called as each finishes."""
     started = time.monotonic()
-    version = compiler_version(options.por)
+    version = compiler_version(options.pooria)
     results, stop, lock = {}, threading.Event(), threading.Lock()
     workspace = tempfile.mkdtemp(prefix="pooria-test-")
 

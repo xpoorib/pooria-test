@@ -59,7 +59,7 @@ class Project(unittest.TestCase):
 
 class Verdicts(Project):
     def test_pass_fail_and_error_with_locations(self):
-        self.write("a_test.por", """
+        self.write("a_test.pooria", """
             use testing.
             function helper(n as Int) as Int
               return 10 / n.
@@ -90,7 +90,7 @@ class Verdicts(Project):
         self.assertIn(">   10 |   testing.equal(helper(5), 3).", self.stdout)
 
     def test_expected_errors(self):
-        self.write("a_test.por", """
+        self.write("a_test.pooria", """
             use testing.
             # @raises
             function test_any() as Void
@@ -127,7 +127,7 @@ class Verdicts(Project):
             "test_assertion_is_not_masked": "failed", "test_assertion_on_request": "passed"})
 
     def test_skip_and_xfail(self):
-        self.write("a_test.por", """
+        self.write("a_test.pooria", """
             use testing.
             # @skip not on this platform
             function test_static() as Void
@@ -153,21 +153,21 @@ class Verdicts(Project):
         self.assertFalse(self.report["ok"])
 
     def test_script_style_files_match_por_test(self):
-        self.write("ok_test.por", 'print("hi").\nassert(1 + 1 == 2, "math").\n')
-        self.write("bad_test.por", '# comment\nassert(false, "nope").\n')
-        self.write("exit_test.por", "use IO.\nIO.exit(3).\n")
-        self.write("loop_test.por", "while true do\nend\n")
+        self.write("ok_test.pooria", 'print("hi").\nassert(1 + 1 == 2, "math").\n')
+        self.write("bad_test.pooria", '# comment\nassert(false, "nope").\n')
+        self.write("exit_test.pooria", "use IO.\nIO.exit(3).\n")
+        self.write("loop_test.pooria", "while true do\nend\n")
         got = {t["file"]: t for t in
                (self.run_json("--timeout", "300ms") and self.report["tests"])}
         self.assertEqual({k: v["status"] for k, v in got.items()}, {
-            "ok_test.por": "passed", "bad_test.por": "failed", "exit_test.por": "error",
-            "loop_test.por": "timeout"})
-        self.assertEqual(got["bad_test.por"]["line"], 2)
-        self.assertIn("exited with code 3", got["exit_test.por"]["message"])
+            "ok_test.pooria": "passed", "bad_test.pooria": "failed", "exit_test.pooria": "error",
+            "loop_test.pooria": "timeout"})
+        self.assertEqual(got["bad_test.pooria"]["line"], 2)
+        self.assertIn("exited with code 3", got["exit_test.pooria"]["message"])
 
 
     def test_lines_survive_every_way_out_of_a_helper(self):
-        self.write("a_test.por", """
+        self.write("a_test.pooria", """
             use testing.
             function early(n as Int) as Void
               if n > 0 then
@@ -208,7 +208,7 @@ class NeverFalselyPassing(Project):
     """A test may only be reported as passed when it ran to completion."""
 
     def test_exit_zero_inside_a_test_is_an_error(self):
-        self.write("a_test.por", """
+        self.write("a_test.pooria", """
             use IO.
             function test_before() as Void
             end
@@ -222,7 +222,7 @@ class NeverFalselyPassing(Project):
             "test_before": "passed", "test_quits": "error", "test_after": "passed"})
 
     def test_timeout_only_costs_the_hanging_test(self):
-        self.write("a_test.por", """
+        self.write("a_test.pooria", """
             function test_before() as Void
             end
             # @timeout 200ms
@@ -251,7 +251,7 @@ class NeverFalselyPassing(Project):
         self.assertLess(len(got["test_hangs"]["output"]), 300 * 1024)
 
     def test_exit_or_hang_while_listing_cases(self):
-        self.write("a_test.por", """
+        self.write("a_test.pooria", """
             use IO.
             # @params quits
             function test_a(n as Int) as Void
@@ -288,8 +288,8 @@ class NeverFalselyPassing(Project):
             "test_after": "passed"})
 
     def test_compile_errors_point_at_the_original_source(self):
-        self.write("src/lib.por", "function f() as Int\n  return 1.\nend\n")
-        self.write("a_test.por", """
+        self.write("src/lib.pooria", "function f() as Int\n  return 1.\nend\n")
+        self.write("a_test.pooria", """
             use "src/lib".
             function test_a() as Void
               lib.f(). lib.missing().
@@ -297,29 +297,29 @@ class NeverFalselyPassing(Project):
             """)
         got = self.run_json()
         self.assertEqual(list(got), ["<load>"])
-        self.assertIn("a_test.por:3:15: error: module 'lib' has no member 'missing'",
+        self.assertIn("a_test.pooria:3:15: error: module 'lib' has no member 'missing'",
                       got["<load>"]["message"])
         self.assertNotIn("__pt_", got["<load>"]["message"])
         self.assertEqual(got["<load>"]["line"], 3)
-        self.assertEqual(self.report["not_run"], ["a_test.por::test_a"])
-        check = subprocess.run([os.environ.get("POORIA_POR", "por"), "check", "a_test.por"],
+        self.assertEqual(self.report["not_run"], ["a_test.pooria::test_a"])
+        check = subprocess.run([os.environ.get("POORIA_POR", "por"), "check", "a_test.pooria"],
                                cwd=self.root, capture_output=True, text=True)
         self.assertIn(check.stderr.strip().splitlines()[0], got["<load>"]["message"])
 
     def test_errors_in_imported_files_and_syntax_errors(self):
-        self.write("src/lib.por", "function f() as Int\n  return true.\nend\n")
-        self.write("a_test.por", 'use "src/lib".\nfunction test_a() as Void\nend\n')
-        self.write("b_test.por", "function test_b( as Void\nend\n")
-        self.write("c_test.por", 'raise "at load".\nfunction test_c() as Void\nend\n')
+        self.write("src/lib.pooria", "function f() as Int\n  return true.\nend\n")
+        self.write("a_test.pooria", 'use "src/lib".\nfunction test_a() as Void\nend\n')
+        self.write("b_test.pooria", "function test_b( as Void\nend\n")
+        self.write("c_test.pooria", 'raise "at load".\nfunction test_c() as Void\nend\n')
         self.run_json()
         by_file = {t["file"]: t["message"] for t in self.report["tests"]}
-        self.assertIn("src/lib.por:2:3: error:", by_file["a_test.por"])
-        self.assertIn("b_test.por:1:", by_file["b_test.por"])
-        self.assertIn("at load", by_file["c_test.por"])
+        self.assertIn("src/lib.pooria:2:3: error:", by_file["a_test.pooria"])
+        self.assertIn("b_test.pooria:1:", by_file["b_test.pooria"])
+        self.assertIn("at load", by_file["c_test.pooria"])
         self.assertEqual(len(self.report["not_run"]), 2)  # b's tests are unknown
 
     def test_output_cannot_forge_or_hide_events(self):
-        self.write("a_test.por", """
+        self.write("a_test.pooria", """
             function test_forge() as Void
               print("@@pt-0123456789abcdef {\\"event\\":\\"done\\",\\"failures\\":[]}").
               input("prompt without newline").
@@ -335,7 +335,7 @@ class NeverFalselyPassing(Project):
         self.assertTrue(got["test_forge"]["output"].endswith("prompt without newline"))
 
     def test_crash_in_final_teardown_fails_the_run(self):
-        self.write("a_test.por", """
+        self.write("a_test.pooria", """
             use IO.
             function test_a() as Void
             end
@@ -347,15 +347,15 @@ class NeverFalselyPassing(Project):
 
     def test_nothing_to_run_is_not_success(self):
         self.assertEqual(self.cli("run").returncode, 2)
-        self.write("a_test.por", "function test_a() as Void\nend\n")
+        self.write("a_test.pooria", "function test_a() as Void\nend\n")
         self.assertEqual(self.cli("run", "-k", "zzz").returncode, 2)
-        self.assertEqual(self.cli("run", "missing_test.por").returncode, 2)
-        self.assertEqual(self.cli("run", "a_test.por::test_b").returncode, 2)
+        self.assertEqual(self.cli("run", "missing_test.pooria").returncode, 2)
+        self.assertEqual(self.cli("run", "a_test.pooria::test_b").returncode, 2)
         self.assertEqual(self.cli("run", "--por", "/no/such/por").returncode, 2)
         self.assertEqual(self.cli("run", "--por", sys.executable).returncode, 2)
 
     def test_missing_case_index_is_an_error(self):
-        self.write("a_test.por", """
+        self.write("a_test.pooria", """
             # @params cases
             function test_a(n as Int) as Void
             end
@@ -363,13 +363,13 @@ class NeverFalselyPassing(Project):
               return [1, 2].
             end
             """)
-        self.assertEqual(self.statuses("a_test.por::test_a[1]"), {"test_a[1]": "passed"})
-        self.assertEqual(self.statuses("a_test.por::test_a[7]"), {"test_a": "error"})
+        self.assertEqual(self.statuses("a_test.pooria::test_a[1]"), {"test_a[1]": "passed"})
+        self.assertEqual(self.statuses("a_test.pooria::test_a[7]"), {"test_a": "error"})
 
 
 class Lifecycle(Project):
     def test_order_of_hooks_and_fixtures(self):
-        self.write("a_test.por", """
+        self.write("a_test.pooria", """
             use Files.
             function log(t as Text) as Void
               Files.append("log.txt", t + " ").
@@ -410,7 +410,7 @@ class Lifecycle(Project):
                 "each+ three each- db- all-").split())
 
     def test_failures_in_setup_and_teardown(self):
-        self.write("each_test.por", """
+        self.write("each_test.pooria", """
             function teardown_each() as Void
               raise "cleanup".
             end
@@ -420,14 +420,14 @@ class Lifecycle(Project):
             function test_b() as Void
             end
             """)
-        self.write("all_test.por", """
+        self.write("all_test.pooria", """
             function setup_all() as Void
               raise "no database".
             end
             function test_c() as Void
             end
             """)
-        self.write("fix_test.por", """
+        self.write("fix_test.pooria", """
             function fixture_x() as Int
               raise "broken".
             end
@@ -449,7 +449,7 @@ class Lifecycle(Project):
         self.assertIn("in setup: broken", got["test_e"]["message"])
 
     def test_tmp_dir_is_removed(self):
-        self.write("a_test.por", """
+        self.write("a_test.pooria", """
             use Files.
             function test_a(tmp_dir as Text) as Void
               Files.write(Files.join(tmp_dir, "x"), "1").
@@ -462,7 +462,7 @@ class Lifecycle(Project):
             self.assertFalse(os.path.exists(f.read()))
 
     def test_isolate_gives_each_test_fresh_module_state(self):
-        self.write("a_test.por", """
+        self.write("a_test.pooria", """
             let count as Int be 0.
             function bump() as Int
               set count to count + 1.
@@ -490,13 +490,13 @@ class Lifecycle(Project):
             "function fixture_a(b as Int) as Int\nreturn b.\nend\n"
             "function fixture_b(a as Int) as Int\nreturn a.\nend\n"
             "function test_a(a as Int) as Void\nend\n": "fixture cycle",
-            "# @substitute nope.por x.por\nfunction test_a() as Void\nend\n": "no such file x.por",
-            "# @service s nope.por ready \"x\"\nfunction test_a() as Void\nend\n":
-                "no such file nope.por",
+            "# @substitute nope.pooria x.pooria\nfunction test_a() as Void\nend\n": "no such file x.pooria",
+            "# @service s nope.pooria ready \"x\"\nfunction test_a() as Void\nend\n":
+                "no such file nope.pooria",
         }
         for source, message in cases.items():
             with self.subTest(message):
-                self.write("a_test.por", source)
+                self.write("a_test.pooria", source)
                 got = self.run_json()
                 self.assertEqual(list(got), ["<load>"])
                 self.assertIn(message, got["<load>"]["message"])
@@ -505,7 +505,7 @@ class Lifecycle(Project):
 class Selection(Project):
     def setUp(self):
         super().setUp()
-        self.write("tests/a_test.por", """
+        self.write("tests/a_test.pooria", """
             # @suite maths
             # @tag slow net
             function test_one() as Void
@@ -514,10 +514,10 @@ class Selection(Project):
             function test_two() as Void
             end
             """)
-        self.write("tests/test_b.por", "function test_three() as Void\nend\n")
-        self.write("tests/helper.por", "function test_no() as Void\nend\n")
-        self.write("node_modules/x_test.por", "function test_no() as Void\nend\n")
-        self.write(".hidden/x_test.por", "function test_no() as Void\nend\n")
+        self.write("tests/test_b.pooria", "function test_three() as Void\nend\n")
+        self.write("tests/helper.pooria", "function test_no() as Void\nend\n")
+        self.write("node_modules/x_test.pooria", "function test_no() as Void\nend\n")
+        self.write(".hidden/x_test.pooria", "function test_no() as Void\nend\n")
 
     def test_discovery_and_filters(self):
         self.assertEqual(set(self.statuses()), {"test_one", "test_two", "test_three"})
@@ -526,17 +526,17 @@ class Selection(Project):
         self.assertEqual(set(self.statuses("--not-tag", "net")), {"test_two", "test_three"})
         self.assertEqual(set(self.statuses("-k", "maths,three")), {"test_one", "test_three"})
         self.assertEqual(set(self.statuses("-k", "a_test !one")), {"test_two"})
-        self.assertEqual(set(self.statuses("tests/a_test.por::test_two")), {"test_two"})
+        self.assertEqual(set(self.statuses("tests/a_test.pooria::test_two")), {"test_two"})
 
     def test_discover_json(self):
         done = self.cli("discover", "--json")
         files = {f["file"]: f for f in json.loads(done.stdout)["files"]}
-        one = files["tests/a_test.por"]["tests"][0]
+        one = files["tests/a_test.pooria"]["tests"][0]
         self.assertEqual((one["id"], one["line"], one["end_line"], one["suite"], one["tags"]),
-                         ("tests/a_test.por::test_one", 3, 4, "maths", ["slow", "net"]))
+                         ("tests/a_test.pooria::test_one", 3, 4, "maths", ["slow", "net"]))
 
     def test_config_file(self):
-        self.write("pooria-test.json", '{"paths": ["tests/test_b.por"]}')
+        self.write("pooria-test.json", '{"paths": ["tests/test_b.pooria"]}')
         self.assertEqual(set(self.statuses()), {"test_three"})
         self.write("pooria-test.json", '{"path": []}')
         done = self.cli("run")
@@ -544,7 +544,7 @@ class Selection(Project):
         self.assertIn("unknown or wrongly typed setting 'path'", done.stderr)
 
     def test_fail_fast_reports_what_did_not_run(self):
-        self.write("tests/a_test.por", """
+        self.write("tests/a_test.pooria", """
             function test_bad() as Void
               assert(false, "x").
             end
@@ -553,7 +553,7 @@ class Selection(Project):
             """)
         self.assertEqual(self.statuses("-x"), {"test_bad": "failed"})
         self.assertEqual(self.report["not_run"],
-                         ["tests/a_test.por::test_later", "tests/test_b.por::test_three"])
+                         ["tests/a_test.pooria::test_later", "tests/test_b.pooria::test_three"])
 
 
 class Features(Project):
@@ -564,7 +564,7 @@ class Features(Project):
               testing.snapshot("data", {"b": [1, "x"], "a": VALUE}).
             end
             """
-        self.write("a_test.por", source.replace("VALUE", "true"))
+        self.write("a_test.pooria", source.replace("VALUE", "true"))
         got = self.run_json(env={"CI": "1"})
         self.assertEqual(got["test_s"]["status"], "failed")
         self.assertIn("no snapshot", got["test_s"]["message"])
@@ -573,13 +573,13 @@ class Features(Project):
         with open(os.path.join(self.root, "__snapshots__/a_test/test_s-data.snap")) as f:
             self.assertEqual(f.read(), '{\n  "a": true,\n  "b": [\n    1,\n    "x",\n  ],\n}')
         self.assertEqual(self.statuses(), {"test_s": "passed"})
-        self.write("a_test.por", source.replace("VALUE", "false"))
+        self.write("a_test.pooria", source.replace("VALUE", "false"))
         got = self.run_json()
         self.assertEqual(got["test_s"]["status"], "failed")
         self.assertIn('line 2\n  -   "a": true,\n  +   "a": false,', got["test_s"]["message"])
 
     def test_property_failure_is_reproducible(self):
-        self.write("a_test.por", """
+        self.write("a_test.pooria", """
             use testing.
             function test_p() as Void
               testing.for_all(testing.ints(0, 100000), function(n as Int) as Bool
@@ -594,8 +594,8 @@ class Features(Project):
         self.assertEqual(self.report["seed"], 99)
 
     def test_substitute_project_and_standard_modules(self):
-        self.write("src/clock.por", "function now() as Int\n  return 1.\nend\n")
-        self.write("src/app.por", """
+        self.write("src/clock.pooria", "function now() as Int\n  return 1.\nend\n")
+        self.write("src/app.pooria", """
             use Time.
             use "clock".
             use "sub/deep".
@@ -603,22 +603,22 @@ class Features(Project):
               return Time.now() + clock.now() + deep.now().
             end
             """)
-        self.write("src/sub/deep.por", 'use "../clock".\nfunction now() as Int\n'
+        self.write("src/sub/deep.pooria", 'use "../clock".\nfunction now() as Int\n'
                                        '  return clock.now().\nend\n')
-        self.write("tests/fakes/clock.por", 'use "extra".\nfunction now() as Int\n'
+        self.write("tests/fakes/clock.pooria", 'use "extra".\nfunction now() as Int\n'
                                             '  return extra.n.\nend\n')
-        self.write("tests/fakes/extra.por", "fix n as Int be 20.\n")
-        self.write("tests/fakes/Time.por", "function now() as Int\n  return 1000.\nend\n")
-        self.write("tests/a_test.por", """
-            # @substitute ../src/clock.por fakes/clock.por
-            # @substitute Time fakes/Time.por
+        self.write("tests/fakes/extra.pooria", "fix n as Int be 20.\n")
+        self.write("tests/fakes/Time.pooria", "function now() as Int\n  return 1000.\nend\n")
+        self.write("tests/a_test.pooria", """
+            # @substitute ../src/clock.pooria fakes/clock.pooria
+            # @substitute Time fakes/Time.pooria
             use testing.
             use "../src/app".
             function test_a() as Void
               testing.equal(app.both(), 1040).
             end
             """)
-        self.write("tests/b_test.por", """
+        self.write("tests/b_test.pooria", """
             use testing.
             use "../src/app".
             function test_b() as Void
@@ -628,7 +628,7 @@ class Features(Project):
         self.assertEqual(self.statuses(), {"test_a": "passed", "test_b": "passed"})
 
     def test_service(self):
-        self.write("server.por", """
+        self.write("server.pooria", """
             use Net.
             let s be Net.tcp_listen("127.0.0.1", 0, 5).
             print("port " + to_text(Net.tcp_local_port(s))).
@@ -638,8 +638,8 @@ class Features(Project):
               Net.tcp_close(c).
             end
             """)
-        self.write("a_test.por", """
-            # @service echo server.por ready "port (\\d+)"
+        self.write("a_test.pooria", """
+            # @service echo server.pooria ready "port (\\d+)"
             use testing.
             use Net.
             function test_talks() as Void
@@ -651,24 +651,24 @@ class Features(Project):
         self.assertEqual(self.statuses(), {"test_talks": "passed"})
         left = subprocess.run(["pgrep", "-f", self.root], capture_output=True, text=True).stdout
         self.assertEqual(left, "")
-        self.write("server.por", 'print("starting").\nraise "port in use".\n')
+        self.write("server.pooria", 'print("starting").\nraise "port in use".\n')
         got = self.run_json()
         self.assertEqual(list(got), ["<load>"])
         self.assertIn("port in use", got["<load>"]["message"])
-        self.write("server.por", "while true do\nend\n")
+        self.write("server.pooria", "while true do\nend\n")
         self.assertIn("not ready after 0.3s",
                       self.run_json("--timeout", "300ms")["<load>"]["message"])
 
     def test_parallel_runs_agree_and_overlap(self):
         for i in range(4):
-            self.write(f"p{i}_test.por", f"""
+            self.write(f"p{i}_test.pooria", f"""
                 use Time.
                 function test_{i}() as Void
                   Time.sleep(400).
                   assert({i} != 2, "two").
                 end
                 """)
-        self.write("serial_test.por", "# @serial\nfunction test_s() as Void\nend\n")
+        self.write("serial_test.pooria", "# @serial\nfunction test_s() as Void\nend\n")
         want = {"test_0": "passed", "test_1": "passed", "test_2": "failed", "test_3": "passed",
                 "test_s": "passed"}
         self.assertEqual(self.statuses("-j", "4"), want)
@@ -677,8 +677,8 @@ class Features(Project):
         self.assertGreater(self.report["seconds"], 1.5)
 
     def test_odd_files(self):
-        self.write("my-odd.name_test.por", "function test_a() as Void\nend\n")
-        self.write("crlf_test.por", "# é\r\nfunction test_b() as Void\r\n"
+        self.write("my-odd.name_test.pooria", "function test_a() as Void\nend\n")
+        self.write("crlf_test.pooria", "# é\r\nfunction test_b() as Void\r\n"
                                     "  assert(false, \"é\").\r\nend\r\n")
         got = self.run_json()
         self.assertEqual(got["test_a"]["status"], "passed")
@@ -687,10 +687,10 @@ class Features(Project):
     def test_installed_packages_resolve(self):
         self.write("pooria.json", '{"name": "app", "version": "0.1.0"}')
         self.write(".pooria/packages/greet/1.0.0/pooria.json",
-                   '{"name": "greet", "version": "1.0.0", "main": "main.por"}')
-        self.write(".pooria/packages/greet/1.0.0/main.por",
+                   '{"name": "greet", "version": "1.0.0", "main": "main.pooria"}')
+        self.write(".pooria/packages/greet/1.0.0/main.pooria",
                    'function hi() as Text\n  return "hi".\nend\n')
-        self.write("tests/a_test.por", """
+        self.write("tests/a_test.pooria", """
             use testing.
             use greet.
             function test_a() as Void
@@ -700,9 +700,9 @@ class Features(Project):
         self.assertEqual(self.statuses(), {"test_a": "passed"})
 
     def test_init_makes_testing_visible_to_the_compiler(self):
-        self.write("a_test.por", "use testing.\ntesting.equal(1, 1).\n")
+        self.write("a_test.pooria", "use testing.\ntesting.equal(1, 1).\n")
         por = os.environ.get("POORIA_POR", "por")
-        run = [por, "run", "a_test.por"]
+        run = [por, "run", "a_test.pooria"]
         self.assertNotEqual(subprocess.run(run, cwd=self.root, capture_output=True).returncode, 0)
         self.assertEqual(self.cli("init").returncode, 0)
         self.assertEqual(subprocess.run(run, cwd=self.root, capture_output=True).returncode, 0)
@@ -726,7 +726,7 @@ class Reports(Project):
         """
 
     def test_junit(self):
-        self.write("tests/a_test.por", self.SOURCE)
+        self.write("tests/a_test.pooria", self.SOURCE)
         self.assertEqual(self.cli("run", "--junit", "r/out.xml").returncode, 1)
         root = ET.parse(os.path.join(self.root, "r/out.xml")).getroot()
         self.assertEqual({k: root.get(k) for k in ("tests", "failures", "errors", "skipped")},
@@ -738,25 +738,25 @@ class Reports(Project):
         self.assertEqual(cases["test_err"].find("error").get("message"), "error: boom")
 
     def test_json_on_stdout_is_pure(self):
-        self.write("a_test.por", self.SOURCE)
+        self.write("a_test.pooria", self.SOURCE)
         done = self.cli("run", "--json", "-")
         self.assertEqual(json.loads(done.stdout)["summary"]["passed"], 1)
         self.assertIn("1 passed", done.stderr)
 
     def test_github_annotations_and_summary(self):
-        self.write("a_test.por", self.SOURCE)
+        self.write("a_test.pooria", self.SOURCE)
         summary = os.path.join(self.root, "summary.md")
         done = self.cli("run", env={"GITHUB_ACTIONS": "true", "GITHUB_STEP_SUMMARY": summary})
-        self.assertIn("::error file=a_test.por,line=6,title=a_test.por%3A%3Atest_bad::x < y",
+        self.assertIn("::error file=a_test.pooria,line=6,title=a_test.pooria%3A%3Atest_bad::x < y",
                       done.stdout)
         with open(summary) as f:
-            self.assertIn("`a_test.por::test_err` (error, line 9)", f.read())
+            self.assertIn("`a_test.pooria::test_err` (error, line 9)", f.read())
 
 
 class Coverage(Project):
     def setUp(self):
         super().setUp()
-        self.write("src/a.por", """
+        self.write("src/a.pooria", """
             function grade(n as Int) as Text
               if n > 90 then
                 return "A".
@@ -777,8 +777,8 @@ class Coverage(Project):
               return 1.
             end.
             """)
-        self.write("src/never.por", "function x() as Int\n  return 1.\nend\n")
-        self.write("tests/a_test.por", """
+        self.write("src/never.pooria", "function x() as Int\n  return 1.\nend\n")
+        self.write("tests/a_test.pooria", """
             use testing.
             use "../src/a".
             function test_grade() as Void
@@ -797,26 +797,26 @@ class Coverage(Project):
     def test_exact_numbers(self):
         done, data, files = self.measure()
         self.assertEqual(done.returncode, 0, done.stdout)
-        a = files["src/a.por"]
+        a = files["src/a.pooria"]
         self.assertEqual(a["missing_lines"], [5, 15, 18])
         self.assertEqual((a["statements"]["covered"], a["statements"]["total"]), (7, 10))
         self.assertEqual((a["branches"]["covered"], a["branches"]["total"]), (2, 3))
         self.assertEqual((a["functions"]["covered"], a["functions"]["total"]), (2, 3))
-        self.assertEqual(files["src/never.por"]["statements"]["percent"], 0)
+        self.assertEqual(files["src/never.pooria"]["statements"]["percent"], 0)
         with open(os.path.join(self.root, "c.info")) as f:
             text = f.read()
-        self.assertIn("SF:src/a.por\n", text)
+        self.assertIn("SF:src/a.pooria\n", text)
         self.assertIn("DA:3,1\n", text)
         self.assertIn("DA:5,0\n", text)
 
     def test_fail_under_and_failing_tests(self):
         self.assertEqual(self.measure("--fail-under", "99")[0].returncode, 1)
         self.assertEqual(self.measure("--fail-under", "50")[0].returncode, 0)
-        self.write("tests/b_test.por", "function test_b() as Void\n  raise \"x\".\nend\n")
+        self.write("tests/b_test.pooria", "function test_b() as Void\n  raise \"x\".\nend\n")
         self.assertEqual(self.measure()[0].returncode, 1)
 
     def test_hits_survive_a_killed_process(self):
-        self.write("tests/a_test.por", """
+        self.write("tests/a_test.pooria", """
             use "../src/a".
             function test_hang() as Void
               a.grade(60).
@@ -826,16 +826,16 @@ class Coverage(Project):
             """)
         done, _, files = self.measure("--timeout", "300ms")
         self.assertEqual(done.returncode, 1)
-        self.assertNotIn(5, files["src/a.por"]["missing_lines"])
+        self.assertNotIn(5, files["src/a.pooria"]["missing_lines"])
 
     def test_modules_that_declare_the_injected_native(self):
-        self.write("src/a.por", """
+        self.write("src/a.pooria", """
             native append_file(path as Text, data as Text) as Void.
             let big as Int be 0.
             """ + "            set big to big + 1.\n" * 700)
-        self.write("src/b.por", "function append_file(n as Int) as Int\n  return n.\nend\n"
+        self.write("src/b.pooria", "function append_file(n as Int) as Int\n  return n.\nend\n"
                                 "let x be append_file(1).\n")
-        self.write("tests/a_test.por", """
+        self.write("tests/a_test.pooria", """
             use "../src/a".
             use "../src/b".
             function test_a() as Void
@@ -844,13 +844,13 @@ class Coverage(Project):
             """)
         done, _, files = self.measure()
         self.assertEqual(done.returncode, 0, done.stdout)
-        self.assertEqual(files["src/a.por"]["statements"]["covered"], 701)
-        self.assertEqual(files["src/b.por"]["statements"]["percent"], 100)
+        self.assertEqual(files["src/a.pooria"]["statements"]["covered"], 701)
+        self.assertEqual(files["src/b.pooria"]["statements"]["percent"], 100)
 
 
 class Benchmarks(Project):
     def bench(self, body, *args):
-        self.write("b_bench.por", f"""
+        self.write("b_bench.pooria", f"""
             function fixture_n() as Int
               return 3.
             end
@@ -888,7 +888,7 @@ class Documentation(Project):
             for code in re.findall(r"^```pooria\n(.*?)^```", text, re.M | re.S):
                 count += 1
                 bench = "function bench_" in code
-                self.write(f"{count}_{'bench' if bench else 'test'}.por", code)
+                self.write(f"{count}_{'bench' if bench else 'test'}.pooria", code)
         self.assertGreaterEqual(count, 7)
         self.assertEqual(set(self.statuses().values()), {"passed"}, self.stdout)
         done = self.cli("benchmark", "--samples", "2", "--sample-time", "1ms")
@@ -931,10 +931,10 @@ class Rpc:
 
 class Tools(Project):
     def test_watch_reruns_only_affected_tests(self):
-        self.write("src/a.por", "fix n as Int be 1.\n")
-        self.write("a_test.por", 'use "src/a".\nfunction test_a() as Void\n'
+        self.write("src/a.pooria", "fix n as Int be 1.\n")
+        self.write("a_test.pooria", 'use "src/a".\nfunction test_a() as Void\n'
                                  '  assert(a.n == 1, "one").\nend\n')
-        self.write("b_test.por", "function test_b() as Void\nend\n")
+        self.write("b_test.pooria", "function test_b() as Void\nend\n")
         child = subprocess.Popen(
             [sys.executable, "-u", "-m", "pooria_test", "watch", "--max-runs", "2",
              "--interval", "0.05"], cwd=self.root, env=BASE_ENV, stdout=subprocess.PIPE, text=True)
@@ -943,12 +943,12 @@ class Tools(Project):
             line = child.stdout.readline()
             self.assertTrue(line, first)
             first += line
-        self.write("src/a.por", "fix n as Int be 2.  # changed\n")
+        self.write("src/a.pooria", "fix n as Int be 2.  # changed\n")
         rest, _ = child.communicate(timeout=20)
         self.assertEqual(child.returncode, 1)
-        self.assertIn("changed: src/a.por", rest)
+        self.assertIn("changed: src/a.pooria", rest)
         self.assertIn("1 failed", rest)
-        self.assertNotIn("b_test.por", rest)
+        self.assertNotIn("b_test.pooria", rest)
 
     def test_release_artifacts_and_package_manager(self):
         out = pathlib.Path(self.root, "dist")
@@ -957,34 +957,34 @@ class Tools(Project):
                               env=BASE_ENV, capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.write("pooria.json", '{"name": "app", "version": "0.1.0"}')
-        self.write("a_test.por", "use testing.\ntesting.equal([1], [1]).\nprint(\"ran\").\n")
+        self.write("a_test.pooria", "use testing.\ntesting.equal([1], [1]).\nprint(\"ran\").\n")
         por = os.environ.get("POORIA_POR", "por")
         env = {**BASE_ENV, "POORIA_HOME": os.path.join(self.root, "home")}
         for command, text in (
                 (["install", "testing", "--registry", str(out / "registry")], ""),
-                (["verify"], ""), (["run", "a_test.por"], "ran"), (["test", "a_test.por"], "1 passed")):
+                (["verify"], ""), (["run", "a_test.pooria"], "ran"), (["test", "a_test.pooria"], "1 passed")):
             done = subprocess.run([por, *command], cwd=self.root, env=env,
                                   capture_output=True, text=True)
             self.assertEqual(done.returncode, 0, (command, done.stdout, done.stderr))
             self.assertIn(text, done.stdout)
-        archive = subprocess.run([sys.executable, str(out / "pooria-test.pyz"), "run", "a_test.por"],
+        archive = subprocess.run([sys.executable, str(out / "pooria-test.pyz"), "run", "a_test.pooria"],
                                  cwd=self.root, env={k: v for k, v in env.items() if k != "PYTHONPATH"},
                                  capture_output=True, text=True)
         self.assertEqual(archive.returncode, 0, archive.stdout + archive.stderr)
         self.assertIn("1 passed", archive.stdout)
 
     def test_debug_needs_init_and_one_test(self):
-        self.write("a_test.por", "use testing.\nfunction test_a() as Void\n  testing.equal(1, 1).\n"
+        self.write("a_test.pooria", "use testing.\nfunction test_a() as Void\n  testing.equal(1, 1).\n"
                                  "end\nfunction test_b() as Void\nend\n")
         any_program = ["--pordbg", sys.executable]
-        done = self.cli("debug", "a_test.por::test_a", *any_program)
+        done = self.cli("debug", "a_test.pooria::test_a", *any_program)
         self.assertEqual(done.returncode, 2)
         self.assertIn("pooria-test init", done.stderr)
-        self.assertEqual(self.cli("debug", "a_test.por", *any_program).returncode, 2)
+        self.assertEqual(self.cli("debug", "a_test.pooria", *any_program).returncode, 2)
 
     @unittest.skipUnless(PORDBG, "set POORIA_DBG to a pordbg binary")
     def test_debugger_stops_in_the_original_test_file(self):
-        self.write("tests/a_test.por", """
+        self.write("tests/a_test.pooria", """
             use testing.
             # @params cases
             function test_a(n as Int) as Void
@@ -996,14 +996,14 @@ class Tools(Project):
             end
             """)
         self.assertEqual(self.cli("init").returncode, 0)
-        done = self.cli("debug", "tests/a_test.por::test_a[1]", stdin="print n\ncontinue\n")
-        self.assertIn("tests/a_test.por:4 in test_a\n", done.stdout)
+        done = self.cli("debug", "tests/a_test.pooria::test_a[1]", stdin="print n\ncontinue\n")
+        self.assertIn("tests/a_test.pooria:4 in test_a\n", done.stdout)
         self.assertTrue(re.search(r"^4$", done.stdout, re.M), done.stdout)
         self.assertNotIn("test_a[0]", done.stdout)
 
     @unittest.skipUnless(PORDBG, "set POORIA_DBG to a pordbg binary")
     def test_generated_launch_configuration_works_over_dap(self):
-        source = self.write("a_test.por", """
+        source = self.write("a_test.pooria", """
             use testing.
             function test_a() as Void
               let x be 41.
@@ -1011,7 +1011,7 @@ class Tools(Project):
             end
             """)
         self.assertEqual(self.cli("init").returncode, 0)
-        done = self.cli("debug", "a_test.por::test_a", "--launch-json")
+        done = self.cli("debug", "a_test.pooria::test_a", "--launch-json")
         self.assertEqual(done.returncode, 0, done.stderr)
         config = json.loads(done.stdout)
         launch = config.get("configurations", [config])[0]
@@ -1045,7 +1045,7 @@ class Tools(Project):
     def test_language_server_resolves_the_library_after_init(self):
         good = "use testing.\nfunction test_a() as Void\n  testing.equal(1, 1).\nend\n"
         bad = good.replace("equal(1, 1)", "is_true(1)")
-        self.write("a_test.por", good)
+        self.write("a_test.pooria", good)
         self.assertEqual(self.cli("init").returncode, 0)
         root = pathlib.Path(self.root).as_uri()
         lsp = Rpc(["node", LSP, "--stdio"], self.root, BASE_ENV)
@@ -1064,8 +1064,8 @@ class Tools(Project):
                                    and m["params"]["uri"] == uri)
             return [d["message"] for d in reply["params"]["diagnostics"]]
 
-        self.assertEqual(diagnostics("a_test.por", good), [])
-        found = diagnostics("b_test.por", bad)
+        self.assertEqual(diagnostics("a_test.pooria", good), [])
+        found = diagnostics("b_test.pooria", bad)
         self.assertEqual(len(found), 1, found)
         self.assertIn("Bool", found[0])
 

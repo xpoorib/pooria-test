@@ -35,7 +35,7 @@ runs:
     - name: Install por and pooria-test
       shell: bash
       env:
-        POR: ${{ inputs.por }}
+        POR: ${{ inputs.pooria }}
         REPOSITORY: ${{ inputs.pooria-repository }}
         REF: ${{ inputs.pooria-ref }}
         ACTION: ${{ github.action_path }}

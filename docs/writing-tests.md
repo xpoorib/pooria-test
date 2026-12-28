@@ -1,6 +1,6 @@
 # Writing tests
 
-A test file is named `*_test.por` or `test_*.por`. Every `test_*` function in it
+A test file is named `*_test.pooria` or `test_*.pooria`. Every `test_*` function in it
 is a test. Directives are comments of the form `# @name ...` directly above the
 function they apply to. A misspelt directive is an error, not a silent no-op.
 
@@ -160,8 +160,8 @@ in `m.calls`.
 under test:
 
 ```pooria-fragment
-# @substitute ../src/clock.por fakes/clock.por
-# @substitute Time fakes/Time.por
+# @substitute ../src/clock.pooria fakes/clock.pooria
+# @substitute Time fakes/Time.pooria
 ```
 
 The first form replaces a project file, the second a standard library module or
@@ -214,7 +214,7 @@ values. Each run picks a new seed unless you pass `--seed`.
 ## Integration tests
 
 ```pooria-fragment
-# @service bank ../../src/server.por ready "listening on http://127.0.0.1:(\d+)"
+# @service bank ../../src/server.pooria ready "listening on http://127.0.0.1:(\d+)"
 ```
 
 The runner starts the program, waits until its output matches the regular
@@ -225,7 +225,7 @@ is an error, with its output in the report.
 
 ## Benchmarks
 
-Functions named `bench_*` in `*_bench.por` or test files. They can use fixtures.
+Functions named `bench_*` in `*_bench.pooria` or test files. They can use fixtures.
 
 ```pooria
 function bench_join() as Void

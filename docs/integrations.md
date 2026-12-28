@@ -5,7 +5,7 @@
 The framework needs only `por run`. Compile errors, including those in imported
 files, are reported at their original file, line and column.
 
-`por test` and `pooria-test` find the same `*_test.por` files. Assertion scripts
+`por test` and `pooria-test` find the same `*_test.pooria` files. Assertion scripts
 behave the same in both. Do not use `por test` for files with `test_*` functions:
 it only defines the functions, never calls them, and reports a pass.
 
@@ -37,13 +37,13 @@ pooria-lsp itself offers no extension point for tests, so there are no
 
 ```sh
 pooria-test init
-pooria-test debug 'tests/account_test.por::test_fee[2]' --pordbg /path/to/pordbg
+pooria-test debug 'tests/account_test.pooria::test_fee[2]' --pordbg /path/to/pordbg
 ```
 
 This stops at the first line of the test, in your own file, with fixtures set up.
 Any `pordbg` command works from there. The debugger is also found through
 `$POORIA_DBG` or `PATH`. Stepping past the end of a test leads into a generated
-file, `.pooria-test/debug/driver.por`; use `continue` there.
+file, `.pooria-test/debug/driver.pooria`; use `continue` there.
 
 For VS Code, `pooria-test debug ID --launch-json` prints a launch configuration for
 the pooria-debugger extension. Set breakpoints in the test as usual.

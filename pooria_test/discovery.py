@@ -9,8 +9,8 @@ from dataclasses import dataclass, field
 from .syntax import SourceError, parse, read_source
 
 SKIP_DIRS = {"node_modules", "dist", "build", "target", "vendor", "__pycache__", "__snapshots__"}
-TEST_FILES = ("*_test.por", "test_*.por")
-BENCH_FILES = ("*_bench.por",)
+TEST_FILES = ("*_test.pooria", "test_*.pooria")
+BENCH_FILES = ("*_bench.pooria",)
 HOOKS = ("setup_all", "teardown_all", "setup_each", "teardown_each")
 FILE_DIRECTIVES = {"suite", "serial", "service", "substitute"}
 TEST_DIRECTIVES = {"skip", "tag", "timeout", "raises", "xfail", "params"}
@@ -148,7 +148,7 @@ def _plan(tf, bench):
         elif name == "service":
             w = _words(args, line)
             if len(w) != 4 or w[2] != "ready" or not re.fullmatch(r"[A-Za-z_]\w*", w[0]):
-                raise PlanError('usage: @service NAME file.por ready "regex"', line)
+                raise PlanError('usage: @service NAME file.pooria ready "regex"', line)
             try:
                 re.compile(w[3])
             except re.error as e:
@@ -157,7 +157,7 @@ def _plan(tf, bench):
         else:
             w = _words(args, line)
             if len(w) != 2:
-                raise PlanError("usage: @substitute <module or file.por> <replacement.por>", line)
+                raise PlanError("usage: @substitute <module or file.pooria> <replacement.pooria>", line)
             tf.substitutes.append((w[0], w[1], line))
 
     functions = {}
@@ -295,11 +295,11 @@ def _check_fixtures(tf):
 # ---- finding and selecting -----------------------------------------------
 
 def walk(top):
-    """Yield every .por file below a directory, skipping hidden and vendored trees."""
+    """Yield every .pooria file below a directory, skipping hidden and vendored trees."""
     for base, dirs, files in os.walk(top):
         dirs[:] = sorted(d for d in dirs if not d.startswith(".") and d not in SKIP_DIRS)
         for name in sorted(files):
-            if name.endswith(".por") and not name.startswith("."):
+            if name.endswith(".pooria") and not name.startswith("."):
                 yield os.path.join(base, name)
 
 

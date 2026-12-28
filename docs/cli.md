@@ -6,9 +6,9 @@ Run `pooria-test COMMAND --help` for the full list of options.
 
 ```sh
 pooria-test run                                  # the whole project
-pooria-test run tests/account_test.por           # a file or directory
-pooria-test run tests/account_test.por::test_fee # one test, all its cases
-pooria-test run 'tests/account_test.por::test_fee[2]'
+pooria-test run tests/account_test.pooria           # a file or directory
+pooria-test run tests/account_test.pooria::test_fee # one test, all its cases
+pooria-test run 'tests/account_test.pooria::test_fee[2]'
 pooria-test run -k 'deposit !bad'                # both words must hold
 pooria-test run -k 'deposit,withdraw'            # either
 pooria-test run --tag integration --not-tag slow

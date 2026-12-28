@@ -6,8 +6,8 @@ pooria-test coverage --fail-under 90 --lcov coverage.lcov --coverage-json covera
 
 ```text
 file                     stmts       %   branches  missing lines
-src/account.por       16/16      100.0     7/7
-src/clock.por          0/1         0.0     0/0     4
+src/account.pooria       16/16      100.0     7/7
+src/clock.pooria          0/1         0.0     0/0     4
 ```
 
 Sources come from `--source`, then `coverage.source` in `pooria-test.json`, then

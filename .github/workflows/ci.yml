@@ -90,7 +90,7 @@ jobs:
       - name: A failing test must fail the step
         run: |
           mkdir failing
-          printf 'use testing.\nfunction test_no() as Void\n  testing.equal(1, 2).\nend\n' > failing/no_test.por
+          printf 'use testing.\nfunction test_no() as Void\n  testing.equal(1, 2).\nend\n' > failing/no_test.pooria
           if pooria-test run failing; then exit 1; else test $? -eq 1; fi
 
   official-repositories:

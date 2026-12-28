@@ -41,7 +41,7 @@ class BenchRun(FileRun):
 
 def run(files, options, workspace, samples=20, sample_time=0.01, on_file=None):
     started = time.monotonic()
-    version = compiler_version(options.por)
+    version = compiler_version(options.pooria)
     results, measured, not_run = [], [], []
     for tf in files:
         if not (tf.error or tf.tests):

@@ -133,7 +133,7 @@ def as_junit(report):
     for name, results in sorted(files.items()):
         missing = never.get(name, [])
         suite = ET.SubElement(root, "testsuite", name=name, **counts(results, len(missing)))
-        base = re.sub(r"\.por$", "", name).replace("/", ".")
+        base = re.sub(r"\.pooria$", "", name).replace("/", ".")
         for r in results:
             case = ET.SubElement(suite, "testcase", name=_xml(r.name), file=name, line=str(r.line),
                                  classname=_xml(f"{base}.{r.suite}" if r.suite else base),

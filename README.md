@@ -35,14 +35,14 @@ end
 
 ```console
 $ pooria-test run
-PASS  cart_test.por  3/3 passed  9.0ms
+PASS  cart_test.pooria  3/3 passed  9.0ms
 ```
 
 A failure shows the line, both values and the first difference:
 
 ```text
-FAIL cart_test.por::test_receipt
-  at cart_test.por:16
+FAIL cart_test.pooria::test_receipt
+  at cart_test.pooria:16
       15 | function test_receipt() as Void
   >   16 |   testing.equal({"items": [1, 2, 3], "total": total([1, 2])}, {"items": [1, 2, 3], "total": 6}).
       17 | end
@@ -81,7 +81,7 @@ the debugger and plain `por` too, run `pooria-test init` once per checkout.
 
 ## Features
 
-- Automatic discovery of `*_test.por` and `test_*.por`, including the
+- Automatic discovery of `*_test.pooria` and `test_*.pooria`, including the
   assertion-script files that `por test` runs
 - Fixtures, setup and teardown hooks, suites, tags, parameters, skip and
   expected failure

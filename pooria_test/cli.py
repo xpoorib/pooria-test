@@ -134,7 +134,7 @@ class Session:
         if jobs < 1 or runs < 1:
             raise PlanError("--jobs and --property-runs must be at least 1")
         return Options(
-            por=find_compiler(a.por), root=self.root,
+            por=find_compiler(a.pooria), root=self.root,
             timeout=parse_duration(a.timeout or self.config.get("timeout", "30s")),
             jobs=jobs, fail_fast=a.fail_fast, isolate=getattr(a, "isolate", False),
             update_snapshots=getattr(a, "update_snapshots", False),
@@ -306,11 +306,11 @@ def cmd_discover(args):
 
 def cmd_debug(args):
     s = Session(args)
-    pordbg = debugger.find_debugger(args.pordbg)
+    pordbg = debugger.find_debugger(args.pooriadbg)
     files = [f for f in collect(args.targets, s.root) if f.error or f.tests]
     s.select(files)
     if len(files) != 1:
-        raise PlanError("debug takes exactly one test, for example tests/math_test.por::test_add")
+        raise PlanError("debug takes exactly one test, for example tests/math_test.pooria::test_add")
     driver, spec = debugger.prepare(files[0], s.root)
     if args.launch_json:
         print(debugger.launch_json(driver, pordbg))

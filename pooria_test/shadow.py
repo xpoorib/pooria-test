@@ -32,10 +32,10 @@ def find_root(directory, marker="pooria.json"):
 
 
 def resolve_import(from_file, path):
-    """The compiler's rule: relative to the importer, `.por` optional."""
+    """The compiler's rule: relative to the importer, `.pooria` optional."""
     full = os.path.join(os.path.dirname(from_file), path)
     if not os.path.isfile(full) and "." not in os.path.basename(path):
-        full += ".por"
+        full += ".pooria"
     full = os.path.normpath(full)
     return full if os.path.isfile(full) else None
 
@@ -84,7 +84,7 @@ class Shadow:
             content = files.get(original, original)
             target = self.place(original)
             if subject and original == start:
-                target = os.path.join(os.path.dirname(target), SUBJECT + ".por")
+                target = os.path.join(os.path.dirname(target), SUBJECT + ".pooria")
             if original == start:
                 entry = target
             queue += self._copy(original, content, target, std,
@@ -99,9 +99,9 @@ class Shadow:
             if not os.path.isfile(fake):
                 raise PlanError(f"@substitute: no such file {replacement}", line)
             if re.fullmatch(r"[A-Za-z_]\w*", target):
-                if os.path.basename(fake) != target + ".por":
+                if os.path.basename(fake) != target + ".pooria":
                     raise PlanError(f"@substitute {target}: the replacement must be named "
-                                    f"{target}.por", line)
+                                    f"{target}.pooria", line)
                 std[target] = fake
             else:
                 real = os.path.normpath(os.path.join(base, target))
@@ -267,7 +267,7 @@ class Shadow:
     def explain(self, text, root):
         """Rewrite shadow paths and columns in compiler output."""
         # Errors in the generated driver are only news when nothing else is wrong.
-        real = [x for x in text.splitlines(True) if "__pt_driver.por" not in x]
+        real = [x for x in text.splitlines(True) if "__pt_driver.pooria" not in x]
         if any(": error:" in x for x in real):
             text = "".join(real)
 
@@ -297,7 +297,7 @@ def install_library(packages_dir):
         shutil.rmtree(target)
     os.makedirs(target)
     library = resources.files("pooria_test").joinpath("lib").joinpath("testing")
-    for name in ("pooria.json", "testing.por"):  # also works from a .pyz archive
+    for name in ("pooria.json", "testing.pooria"):  # also works from a .pyz archive
         with open(os.path.join(target, name), "wb") as f:
             f.write(library.joinpath(name).read_bytes())
     return target

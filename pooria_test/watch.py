@@ -14,7 +14,7 @@ def scan(root):
         dirs[:] = [d for d in dirs if not d.startswith(".")
                    and (d not in SKIP_DIRS or d == "__snapshots__")]
         for name in names:
-            if name.endswith((".por", ".snap")):
+            if name.endswith((".pooria", ".snap")):
                 path = os.path.join(base, name)
                 try:
                     st = os.stat(path)

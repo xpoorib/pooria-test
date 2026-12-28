@@ -44,7 +44,7 @@ def prepare(tf, root):
         raise PlanError("@substitute and @service only work under `pooria-test run`; "
                         "the debugger runs the original program")
     if len(tf.tests) != 1:
-        raise PlanError("debug takes exactly one test, for example tests/math_test.por::test_add")
+        raise PlanError("debug takes exactly one test, for example tests/math_test.pooria::test_add")
     test = tf.tests[0]
     first = min((line for _, line in tf.module.statements
                  if test.line <= line <= test.end_line), default=1)
@@ -62,7 +62,7 @@ def prepare(tf, root):
     with open(os.path.join(root, ".pooria-test", ".gitignore"), "w") as f:
         f.write("*\n")
     path = os.path.relpath(tf.path, folder).replace(os.sep, "/")
-    driver = os.path.join(folder, "driver.por")
+    driver = os.path.join(folder, "driver.pooria")
     write_source(driver, generate(tf, "@@pt ", subject=name, path=path, track=False))
     return driver, spec
 

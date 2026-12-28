@@ -2,7 +2,7 @@
 
 | Part | Role |
 | --- | --- |
-| `pooria_test/lib/testing/testing.por` | the library tests import, written in POORIA |
+| `pooria_test/lib/testing/testing.pooria` | the library tests import, written in POORIA |
 | `syntax.py`, `discovery.py` | find tests and directives without running anything |
 | `shadow.py` | temporary copy of the program, with substitutions and counters |
 | `driver.py` | generates the POORIA program that calls the tests |
@@ -24,7 +24,7 @@ test is charged and a new process continues with the next one.
   source code is reported at the line of the test that called it.
 - Tests in one file share module state. Use `--isolate` when that matters.
 - Captured output is standard output and error of the test's process.
-- `por fmt` misindents the bodies of anonymous functions, so `testing.por` is
+- `por fmt` misindents the bodies of anonymous functions, so `testing.pooria` is
   formatted by hand. Do not run `por fmt` on it.
 - In the current VM `NaN <= x` and `NaN >= x` are true, contrary to IEEE 754.
   `testing.close` and the ordering assertions reject NaN explicitly; a plain
